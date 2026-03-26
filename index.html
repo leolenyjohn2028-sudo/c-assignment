@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dance Fest 2k26</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: linear-gradient(to right, #141e30, #243b55);
+      color: white;
+    }
+
+    .container {
+      width: 350px;
+      margin: 60px auto;
+      padding: 25px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 10px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      background: #ff416c;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ff4b2b;
+    }
+
+    .link {
+      color: #ffd369;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing" class="container">
+  <h1>Dance Fest 2k26</h1>
+  <p>Feel the rhythm. Join the vibe.</p>
+  <button onclick="showPage('login')">Register Now</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="container hidden">
+  <h2>Login</h2>
+  <input type="text" id="loginUser" placeholder="Username">
+  <input type="password" id="loginPass" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p onclick="showPage('signup')" class="link">New user? Signup</p>
+  <p id="loginMsg"></p>
+</div>
+
+<!-- SIGNUP -->
+<div id="signup" class="container hidden">
+  <h2>Signup</h2>
+  <input type="text" id="signupUser" placeholder="Username">
+  <input type="password" id="signupPass" placeholder="Password">
+  <button onclick="signup()">Signup</button>
+  <p onclick="showPage('login')" class="link">Already have account? Login</p>
+  <p id="signupMsg"></p>
+</div>
+
+<!-- HOME -->
+<div id="home" class="container hidden">
+  <h2 id="welcome"></h2>
+
+  <h3>About Event</h3>
+  <p>Join the biggest Dance Fest of 2026 and showcase your talent!</p>
+
+  <h3>Details</h3>
+  <ul>
+    <li>Date: April 15</li>
+    <li>Venue: City Auditorium</li>
+    <li>Prize: Rs 50,000</li>
+  </ul>
+
+  <h3>Register</h3>
+  <input type="text" id="name" placeholder="Your Name">
+
+  <select id="style">
+    <option>Hip Hop</option>
+    <option>Classical</option>
+    <option>Contemporary</option>
+    <option>Breakdance</option>
+  </select>
+
+  <button onclick="registerDance()">Register</button>
+  <button onclick="logout()">Logout</button>
+
+  <p id="msg"></p>
+</div>
+
+<script>
+// PAGE SWITCHING
+function showPage(page) {
+  document.getElementById("landing").classList.add("hidden");
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("signup").classList.add("hidden");
+  document.getElementById("home").classList.add("hidden");
+
+  document.getElementById(page).classList.remove("hidden");
+}
+
+// SIGNUP
+function signup() {
+  const username = document.getElementById("signupUser").value;
+  const password = document.getElementById("signupPass").value;
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  if (users.find(u => u.username === username)) {
+    document.getElementById("signupMsg").innerText = "User already exists";
+    return;
+  }
+
+  users.push({ username, password });
+
+  localStorage.setItem("users", JSON.stringify(users, null, 2));
+
+  console.log("Users:", users); // ✅ console only
+
+  document.getElementById("signupMsg").innerText = "Signup successful";
+
+  localStorage.setItem("user", username);
+  loadHome();
+}
+
+// LOGIN
+function login() {
+  const username = document.getElementById("loginUser").value;
+  const password = document.getElementById("loginPass").value;
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  const user = users.find(u => u.username === username && u.password === password);
+
+  if (user) {
+    localStorage.setItem("user", username);
+    loadHome();
+  } else {
+    document.getElementById("loginMsg").innerText = "Signup first!";
+  }
+}
+
+// LOAD HOME
+function loadHome() {
+  const user = localStorage.getItem("user");
+
+  if (!user) {
+    showPage("login");
+  } else {
+    showPage("home");
+    document.getElementById("welcome").innerText = "Welcome " + user;
+  }
+}
+
+// REGISTER EVENT (STORE + CONSOLE ONLY)
+function registerDance() {
+  const name = document.getElementById("name").value;
+  const style = document.getElementById("style").value;
+
+  let registrations = JSON.parse(localStorage.getItem("registrations")) || [];
+
+  const newEntry = {
+    name: name,
+    style: style,
+    time: new Date().toLocaleString()
+  };
+
+  registrations.push(newEntry);
+
+  localStorage.setItem("registrations", JSON.stringify(registrations, null, 2));
+
+  // Show simple message only
+  document.getElementById("msg").innerText =
+    name + " registered successfully";
+
+  // ✅ SHOW ONLY IN CONSOLE
+  console.log("Registrations:", registrations);
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem("user");
+  showPage("login");
+}
+
+// AUTO LOAD
+window.onload = () => {
+  if (localStorage.getItem("user")) {
+    loadHome();
+  } else {
+    showPage("landing");
+  }
+};
+</script>
+
+</body>
+</html>
